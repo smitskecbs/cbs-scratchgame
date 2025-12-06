@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CBS Scratch Ticket – Mini P2E Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --bg1:#050713;
+      --bg2:#05040c;
+      --gold:#ffd86b;
+      --gold-soft:rgba(255,216,107,.4);
+      --accent:#47e0ff;
+      --card:#080a18;
+      --text:#fdfaf3;
+      --muted:#b8b4c9;
+      --scratch-cover:#848899;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;}
+
+    body{
+      min-height:100vh;
+      background:
+        radial-gradient(900px 600px at 100% -10%, rgba(71,224,255,.12), transparent 60%),
+        radial-gradient(700px 500px at -10% 110%, rgba(255,216,107,.09), transparent 60%),
+        linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:var(--text);
+      font-family:'Inter',system-ui,sans-serif;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+
+    .page{
+      width:100%;
+      max-width:480px;
+    }
+
+    .header{
+      text-align:center;
+      margin-bottom:16px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,216,107,.4);
+      background:rgba(0,0,0,.45);
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    .header h1{
+      font-family:'Orbitron',sans-serif;
+      font-size:22px;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      text-shadow:0 0 16px rgba(255,216,107,.7);
+      margin-bottom:6px;
+    }
+
+    .header p{
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .card{
+      margin-top:16px;
+      background:radial-gradient(circle at top left, rgba(255,216,107,.14), transparent 60%),
+                 radial-gradient(circle at bottom right, rgba(71,224,255,.16), transparent 60%),
+                 linear-gradient(180deg, rgba(6,8,23,.96), rgba(4,6,18,.98));
+      border-radius:20px;
+      padding:18px 16px 18px;
+      border:1px solid rgba(255,216,107,.24);
+      box-shadow:
+        0 24px 50px rgba(0,0,0,.9),
+        0 0 0 1px rgba(8,12,24,.9),
+        0 0 24px rgba(255,216,107,.12);
+    }
+
+    .scratch-wrap{
+      margin-top:4px;
+      background:rgba(5,7,20,.9);
+      border-radius:18px;
+      padding:14px 12px 16px;
+      border:1px solid rgba(255,216,107,.25);
+      box-shadow:0 14px 34px rgba(0,0,0,.9);
+    }
+
+    .ticket-header{
+      text-align:center;
+      margin-bottom:8px;
+    }
+    .ticket-header span{
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.16em;
+      color:var(--muted);
+    }
+
+    .ticket-header h2{
+      margin-top:4px;
+      font-family:'Orbitron',sans-serif;
+      font-size:16px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color:var(--gold);
+      text-shadow:0 0 12px rgba(255,216,107,.7);
+    }
+
+    .scratch-card{
+      position:relative;
+      margin-top:10px;
+      border-radius:16px;
+      overflow:hidden;
+      border:1px solid rgba(255,216,107,.35);
+      background:radial-gradient(circle at top, rgba(255,255,255,.08), transparent 60%),
+                 linear-gradient(180deg,#141726,#080a16);
+      box-shadow:0 16px 34px rgba(0,0,0,.95),0 0 18px rgba(255,216,107,.25);
+    }
+
+    .prize-content{
+      padding:24px 18px 22px;
+      text-align:center;
+      min-height:120px;
+    }
+
+    .prize-label{
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.18em;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+
+    .prize-value{
+      font-family:'Orbitron',sans-serif;
+      font-size:22px;
+      color:var(--gold);
+      text-shadow:0 0 16px rgba(255,216,107,.9);
+    }
+
+    .prize-sub{
+      margin-top:6px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    /* canvas dat je weg krast */
+    #scratchLayer{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      display:block;
+      cursor:grab;
+      touch-action:none;
+    }
+
+    .hint{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    #result{
+      margin-top:12px;
+      min-height:32px;
+      font-size:13px;
+      text-align:center;
+    }
+
+    #result .main-line{
+      font-size:15px;
+      text-shadow:0 0 10px rgba(255,255,255,.9);
+    }
+
+    #result .sub-line{
+      margin-top:4px;
+      color:var(--muted);
+      font-size:11px;
+    }
+
+    .footer{
+      margin-top:14px;
+      font-size:11px;
+      color:var(--muted);
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .footer a{
+      color:var(--gold);
+      text-decoration:none;
+    }
+    .footer a:hover{
+      text-decoration:underline;
+    }
+
+    @media (max-width:480px){
+      .card{
+        padding:14px 12px 16px;
+      }
+      .prize-content{
+        padding:18px 14px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="badge">
+        <span>⚡ CBS MINI P2E</span>
+        <span>Scratch test</span>
+      </div>
+      <h1>CBS Scratch Ticket</h1>
+      <p>Scratch the ticket to reveal what you would win in CBS. Backend uses the same daily-limit logic as the wheel.</p>
+    </header>
+
+    <main class="card">
+      <section class="scratch-wrap">
+        <div class="ticket-header">
+          <span>1 FREE TICKET · NO WALLET NEEDED (TEST)</span>
+          <h2>SCRATCH TO REVEAL</h2>
+        </div>
+
+        <div class="scratch-card">
+          <!-- de prijs die onder het kraslaagje ligt -->
+          <div class="prize-content">
+            <div class="prize-label">Your CBS prize</div>
+            <div id="prizeValue" class="prize-value">Scratch to reveal</div>
+            <div id="prizeSub" class="prize-sub">
+              First scratch → backend call to /spin → simulated CBS prize.
+            </div>
+          </div>
+
+          <!-- kraslaag -->
+          <canvas id="scratchLayer"></canvas>
+        </div>
+
+        <p class="hint">
+          Use your mouse or finger to scratch at least ~40% of the area.<br>
+          Later we can limit tickets per wallet per day with real CBS payouts.
+        </p>
+
+        <div id="result"></div>
+      </section>
+
+      <footer class="footer">
+        <span>Built by <a href="https://x.com/smitske180" target="_blank">@smitske180</a></span>
+        <span><a href="https://cbs-coin.com" target="_blank">cbs-coin.com</a></span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('scratchLayer');
+    const prizeValueEl = document.getElementById('prizeValue');
+    const prizeSubEl   = document.getElementById('prizeSub');
+    const resultBox    = document.getElementById('result');
+
+    let ctx;
+    let isDrawing = false;
+    let hasLoadedPrize = false;
+    let revealed = false;
+
+    let lastX = 0;
+    let lastY = 0;
+
+    function resizeCanvas(){
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width  = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      resetScratchLayer();
+    }
+
+    function resetScratchLayer(){
+      if(!ctx) return;
+      const rect = canvas.getBoundingClientRect();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0,0,rect.width,rect.height);
+      ctx.fillStyle = 'rgba(132,136,153,0.96)';
+      ctx.fillRect(0,0,rect.width,rect.height);
+
+      const grad = ctx.createLinearGradient(0,0,rect.width,rect.height);
+      grad.addColorStop(0,'rgba(255,255,255,0.28)');
+      grad.addColorStop(1,'rgba(0,0,0,0.45)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0,0,rect.width,rect.height);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.font = 'bold 18px "Orbitron", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('SCRATCH', rect.width/2, rect.height/2);
+
+      ctx.globalCompositeOperation = 'destination-out';
+    }
+
+    function setResult(html){
+      resultBox.innerHTML = html;
+    }
+
+    async function loadPrizeOnce(){
+      if(hasLoadedPrize) return;
+      hasLoadedPrize = true;
+
+      setResult('<span class="sub-line">Contacting backend…</span>');
+
+      let response;
+      try{
+        response = await fetch('http://localhost:4000/spin', {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:'{}'
+        });
+      }catch(err){
+        setResult(
+          `<span class="main-line">Backend not reachable 😢</span>
+           <div class="sub-line">
+             Check if <code>node server.js</code> is running in the <b>backend</b> folder.
+           </div>`
+        );
+        prizeValueEl.textContent = 'No backend';
+        prizeSubEl.textContent   = 'Start the Node server.js in /backend to test real logic.';
+        return;
+      }
+
+      const data = await response.json();
+
+      if(!data.ok){
+        prizeValueEl.textContent = 'No prize';
+        prizeSubEl.textContent   = data.error || 'No spins left for today.';
+        setResult(
+          `<span class="main-line">❌ ${data.error || 'No spins left'}</span>
+           <div class="sub-line">
+             Spins today: ${data.spinsToday ?? '?'} / ${data.maxSpinsPerDay ?? '3'}
+           </div>`
+        );
+        return;
+      }
+
+      // backend prijs tonen
+      prizeValueEl.textContent = data.prizeLabel;
+      prizeSubEl.innerHTML =
+        `Simulated prize: <b>${data.prizeAmount} CBS</b><br>` +
+        `Tickets left today: <b>${data.spinsLeft}</b>`;
+
+      setResult(
+        `<span class="main-line">🎁 ${data.prizeLabel}</span>
+         <div class="sub-line">
+           (Simulated) You would receive <b>${data.prizeAmount} CBS</b>.<br>
+           Tickets left today: <b>${data.spinsLeft}</b>
+         </div>`
+      );
+    }
+
+    function getPos(e){
+      const rect = canvas.getBoundingClientRect();
+      const touch = e.touches ? e.touches[0] : e;
+      return {
+        x: touch.clientX - rect.left,
+        y: touch.clientY - rect.top
+      };
+    }
+
+    function startDraw(e){
+      e.preventDefault();
+      if(revealed) return;
+      isDrawing = true;
+      const pos = getPos(e);
+      lastX = pos.x;
+      lastY = pos.y;
+
+      // eerste keer krassen → backend aanroepen
+      loadPrizeOnce();
+    }
+
+    function draw(e){
+      if(!isDrawing || revealed) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineWidth = 26;
+      ctx.lineCap   = 'round';
+      ctx.lineJoin  = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(lastX,lastY);
+      ctx.lineTo(pos.x,pos.y);
+      ctx.stroke();
+
+      lastX = pos.x;
+      lastY = pos.y;
+    }
+
+    function endDraw(){
+      if(!isDrawing) return;
+      isDrawing = false;
+      checkReveal();
+    }
+
+    function checkReveal(){
+      const rect = canvas.getBoundingClientRect();
+      const dpr  = window.devicePixelRatio || 1;
+      const w = canvas.width;
+      const h = canvas.height;
+
+      const imageData = ctx.getImageData(0,0,w/dpr,h/dpr);
+      let clearCount = 0;
+      const total = imageData.data.length / 4;
+
+      for(let i=0;i<total;i++){
+        const alpha = imageData.data[i*4 + 3];
+        if(alpha < 50){ clearCount++; }
+      }
+
+      const ratio = clearCount / total;
+      if(ratio > 0.4 && !revealed){
+        revealed = true;
+        ctx.clearRect(0,0,rect.width,rect.height);
+        setResult(
+          resultBox.innerHTML +
+          `<div class="sub-line">Scratch complete – prize fully revealed ✅</div>`
+        );
+      }
+    }
+
+    window.addEventListener('resize', ()=>{
+      const saved = {
+        prize: prizeValueEl.textContent,
+        sub: prizeSubEl.innerHTML,
+        res: resultBox.innerHTML
+      };
+      resizeCanvas();
+      prizeValueEl.textContent = saved.prize;
+      prizeSubEl.innerHTML     = saved.sub;
+      resultBox.innerHTML      = saved.res;
+    });
+
+    // event listeners
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', draw);
+    window.addEventListener('mouseup', endDraw);
+
+    canvas.addEventListener('touchstart', startDraw, {passive:false});
+    canvas.addEventListener('touchmove', draw, {passive:false});
+    canvas.addEventListener('touchend', endDraw);
+
+    // init
+    window.addEventListener('load', resizeCanvas);
+  </script>
+</body>
+</html>
